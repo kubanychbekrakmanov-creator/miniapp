@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edu Mini App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Telegram WebApp API -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#111827;
+      --card:#0f172a;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --accent:#22c55e;
+      --accent2:#60a5fa;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --line:rgba(255,255,255,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 10% 0%, #1f2a52 0%, transparent 60%),
+                  radial-gradient(1200px 600px at 90% 0%, #123b2a 0%, transparent 55%),
+                  linear-gradient(180deg, var(--bg1), var(--bg2));
+      color:var(--text);
+    }
+    .wrap{max-width:860px;margin:0 auto;padding:18px}
+    .topbar{
+      display:flex;gap:10px;align-items:center;justify-content:space-between;
+      padding:14px 14px;border:1px solid var(--line);border-radius:var(--radius);
+      background:rgba(15,23,42,.55);backdrop-filter: blur(10px);
+    }
+    .brand{
+      display:flex;gap:12px;align-items:center;
+    }
+    .logo{
+      width:42px;height:42px;border-radius:14px;
+      background: linear-gradient(135deg, #60a5fa, #22c55e);
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    }
+    .title{font-weight:800;font-size:16px;line-height:1.1}
+    .sub{font-size:12px;color:var(--muted)}
+    .langSel{
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;
+    }
+    .pill{
+      border:1px solid var(--line);
+      background:rgba(15,23,42,.45);
+      color:var(--text);
+      padding:8px 10px;border-radius:999px;
+      font-size:12px;cursor:pointer;
+      user-select:none;
+    }
+    .pill.active{border-color:rgba(34,197,94,.6);box-shadow:0 0 0 2px rgba(34,197,94,.15) inset}
+    .grid{
+      margin-top:14px;
+      display:grid;grid-template-columns: 1.2fr .8fr;gap:14px;
+    }
+    @media (max-width: 820px){.grid{grid-template-columns:1fr}}
+    .card{
+      border:1px solid var(--line);
+      background:rgba(15,23,42,.55);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow: 0 16px 50px rgba(0,0,0,.25);
+    }
+    .h2{font-size:16px;font-weight:800;margin:0 0 10px 0}
+    .muted{color:var(--muted);font-size:13px;line-height:1.35}
+    .btn{
+      width:100%;
+      border:none;cursor:pointer;
+      padding:13px 14px;border-radius:14px;
+      background: linear-gradient(135deg, var(--accent), #86efac);
+      color:#07110b;font-weight:900;font-size:15px;
+    }
+    .btn.secondary{
+      background: rgba(96,165,250,.18);
+      color: var(--text);
+      border: 1px solid rgba(96,165,250,.35);
+    }
+    .btn.ghost{
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .btn.warn{
+      background: linear-gradient(135deg, var(--warn), #fcd34d);
+      color:#221306;
+    }
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .row .btn{flex:1;min-width:180px}
+    .hr{height:1px;background:var(--line);margin:12px 0}
+    .progressWrap{
+      margin-top:10px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      overflow:hidden;
+      background: rgba(255,255,255,.04);
+    }
+    .bar{
+      height:10px;width:0%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+    }
+    .qTitle{font-weight:900;font-size:14px;margin:0 0 8px 0}
+    .qText{font-size:14px;line-height:1.35;margin:0 0 12px 0}
+    .opt{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:12px 12px;border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(2,6,23,.35);
+      cursor:pointer;
+      margin-bottom:10px;
+    }
+    .opt:hover{border-color:rgba(96,165,250,.35)}
+    .scoreTag{
+      font-size:12px;color:var(--muted)
+    }
+    .bigNum{font-size:26px;font-weight:900}
+    .tag{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 10px;border-radius:999px;border:1px solid var(--line);
+      background: rgba(2,6,23,.25);
+      font-size:12px;color:var(--muted)
+    }
+    .kpi{display:flex;gap:10px;flex-wrap:wrap}
+    .kpi .tag{flex:1;min-width:220px}
+    .reportBlock{
+      border:1px dashed rgba(255,255,255,.18);
+      border-radius:16px;
+      padding:12px;
+      background: rgba(2,6,23,.20);
+    }
+    .small{font-size:12px;color:var(--muted)}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <div class="title" id="appTitle">Edu Platform</div>
+          <div class="sub" id="appSub">Analysis • Results • Step-by-step plan</div>
+        </div>
+      </div>
+      <div class="langSel">
+        <div class="pill active" data-lang="kg">Кыргызча 🇰🇬</div>
+        <div class="pill" data-lang="ru">Русский 🇷🇺</div>
+        <div class="pill" data-lang="en">English 🇬🇧</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card" id="mainCard">
+        <div class="h2" id="heroH">🎯 Профориентация</div>
+        <div class="muted" id="heroP">
+          3 бөлүм • 5 блоктон • анализ жана кеңеш • отчёт
+        </div>
+
+        <div class="hr"></div>
+
+        <!-- Home -->
+        <div id="homeView">
+          <div class="kpi">
+            <div class="tag" id="kpi1">🧠 Психология: 5×10</div>
+            <div class="tag" id="kpi2">🔎 Самопознание: 5×10</div>
+            <div class="tag" id="kpi3">🎓 Проф. багыт: 5×10</div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <button class="btn" id="startBtn">Тестти баштоо 🚀</button>
+            <button class="btn secondary" id="howBtn">Кантип иштейт? 👇</button>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="muted" id="howText" style="display:none"></div>
+        </div>
+
+        <!-- Quiz -->
+        <div id="quizView" style="display:none">
+          <div class="small" id="metaLine">Суроо 1/10 • 🧩 Блок 1/5</div>
+          <div class="progressWrap"><div class="bar" id="bar"></div></div>
+
+          <div class="hr"></div>
+
+          <p class="qTitle" id="qTitle">Суроо</p>
+          <p class="qText" id="qText">...</p>
+
+          <div id="opts"></div>
+
+          <div class="row">
+            <button class="btn ghost" id="backBtn">↩️ Артка</button>
+            <button class="btn warn" id="skipBtn">Өткөрүп жиберүү ⏭️</button>
+          </div>
+          <div class="small" id="hintLine" style="margin-top:10px"></div>
+        </div>
+
+        <!-- Report -->
+        <div id="reportView" style="display:none">
+          <div class="h2" id="repH">🧾 Отчёт</div>
+          <div class="muted" id="repP">Жыйынтык + кеңеш + план</div>
+
+          <div class="hr"></div>
+
+          <div class="reportBlock" id="reportBox"></div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <button class="btn" id="sendBtn">📩 Ботко жөнөтүү (PDF алууга)</button>
+            <button class="btn secondary" id="restartBtn">🔁 Кайра өтүү</button>
+          </div>
+          <div class="small" style="margin-top:10px" id="privacyLine"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="h2" id="sideH">⚙️ Статус</div>
+        <div class="muted" id="sideP">Telegram ичиндеги Mini App</div>
+
+        <div class="hr"></div>
+
+        <div class="tag" id="tgTag">Telegram: <span class="mono" id="tgOk">...</span></div>
+        <div class="tag" id="userTag">User: <span class="mono" id="userLine">...</span></div>
+        <div class="tag" id="langTag">Lang: <span class="mono" id="langLine">kg</span></div>
+
+        <div class="hr"></div>
+
+        <div class="muted" id="noteP">
+          Кеңейтүү үчүн: бул жерде 150 суроону массив кылып киргизесиз (3 тилде). Структура даяр.
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Telegram WebApp
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.expand();
+    tg.ready();
+  }
+
+  // i18n
+  const I18N = {
+    kg: {
+      appTitle:"Edu Platform",
+      appSub:"Анализ • Натыйжа • Кадам-кадам план",
+      heroH:"🎯 Профориентация",
+      heroP:"3 бөлүм • 5 блоктон • анализ жана кеңеш • отчёт",
+      kpi1:"🧠 Психология: 5×10",
+      kpi2:"🔎 Самопознание: 5×10",
+      kpi3:"🎓 Проф. багыт: 5×10",
+      start:"Тестти баштоо 🚀",
+      how:"Кантип иштейт? 👇",
+      howText:"Сиз суроолорго жооп бересиз → система 3 бөлүм боюнча жыйынтык чыгарат → кеңеш жана кадам-кадам план берет. Акырында ботко жөнөтүп, PDF отчёт аласыз.",
+      metaQ:(i,t,b,bb)=>`Суроо ${i}/${t} • 🧩 Блок ${b}/${bb}`,
+      back:"↩️ Артка",
+      skip:"Өткөрүп жиберүү ⏭️",
+      hint:"Тез кеңеш: биринчи сезим көп учурда туура. 🙂",
+      repH:"🧾 Отчёт",
+      repP:"Жыйынтык + кеңеш + план",
+      send:"📩 Ботко жөнөтүү (PDF алууга)",
+      restart:"🔁 Кайра өтүү",
+      privacy:"Маалымат: ботко жооптордун жыйындысы гана жөнөтүлөт (суроолордун тексти эмес).",
+      statusH:"⚙️ Статус",
+      statusP:"Telegram ичиндеги Mini App",
+      note:"Кеңейтүү үчүн: 150 суроону массив кылып киргизесиз (3 тилде). Структура даяр."
+    },
+    ru: {
+      appTitle:"Edu Platform",
+      appSub:"Анализ • Результат • Пошаговый план",
+      heroH:"🎯 Профориентация",
+      heroP:"3 раздела • 5 блоков • анализ и советы • отчёт",
+      kpi1:"🧠 Психология: 5×10",
+      kpi2:"🔎 Самопознание: 5×10",
+      kpi3:"🎓 Проф. направление: 5×10",
+      start:"Начать тест 🚀",
+      how:"Как это работает? 👇",
+      howText:"Вы отвечаете на вопросы → система считает результаты по 3 разделам → даёт советы и пошаговый план. В конце отправляете в бот и получаете PDF.",
+      metaQ:(i,t,b,bb)=>`Вопрос ${i}/${t} • 🧩 Блок ${b}/${bb}`,
+      back:"↩️ Назад",
+      skip:"Пропустить ⏭️",
+      hint:"Совет: первое ощущение часто верное. 🙂",
+      repH:"🧾 Отчёт",
+      repP:"Итог + советы + план",
+      send:"📩 Отправить боту (для PDF)",
+      restart:"🔁 Пройти заново",
+      privacy:"Данные: боту отправляется только сводка ответов (без текста вопросов).",
+      statusH:"⚙️ Статус",
+      statusP:"Mini App внутри Telegram",
+      note:"Чтобы расширить: вставьте 150 вопросов массивом (на 3 языках). Структура готова."
+    },
+    en: {
+      appTitle:"Edu Platform",
+      appSub:"Analysis • Results • Step-by-step plan",
+      heroH:"🎯 Career Guidance",
+      heroP:"3 sections • 5 blocks • analysis & advice • report",
+      kpi1:"🧠 Psychology: 5×10",
+      kpi2:"🔎 Self-knowledge: 5×10",
+      kpi3:"🎓 Direction: 5×10",
+      start:"Start test 🚀",
+      how:"How does it work? 👇",
+      howText:"Answer questions → we compute results across 3 sections → you get advice and a step-by-step plan. Finally, send to the bot to receive a PDF.",
+      metaQ:(i,t,b,bb)=>`Question ${i}/${t} • 🧩 Block ${b}/${bb}`,
+      back:"↩️ Back",
+      skip:"Skip ⏭️",
+      hint:"Tip: your first instinct is often right. 🙂",
+      repH:"🧾 Report",
+      repP:"Summary + advice + plan",
+      send:"📩 Send to bot (for PDF)",
+      restart:"🔁 Restart",
+      privacy:"Data: only a summary of answers is sent to the bot (no question text).",
+      statusH:"⚙️ Status",
+      statusP:"Mini App inside Telegram",
+      note:"To expand: insert 150 questions as an array (3 languages). Structure is ready."
+    }
+  };
+
+  // Demo questions structure (ширейтүү оңой)
+  // section: psy/self/prof; block: 1..5; key unique
+  const QUESTIONS = [
+    {key:"psy_1", section:"psy", block:1, text:{kg:"Мен жаңы адамдар менен сүйлөшкөндө өзүмдү эркин сезем.", ru:"Мне комфортно общаться с новыми людьми.", en:"I feel comfortable talking to new people."}},
+    {key:"psy_2", section:"psy", block:1, text:{kg:"Стрессте да өзүмдү колго ала алам.", ru:"Я умею держать себя в руках в стрессе.", en:"I can stay calm under stress."}},
+    {key:"self_1", section:"self", block:1, text:{kg:"Мен өзүмдүн күчтүү жактарымды түшүнөм.", ru:"Я понимаю свои сильные стороны.", en:"I understand my strengths."}},
+    {key:"self_2", section:"self", block:1, text:{kg:"Мен өзүмдү тартипке сала алам.", ru:"Я могу дисциплинировать себя.", en:"I can discipline myself."}},
+    {key:"prof_1", section:"prof", block:1, text:{kg:"Мага адамдар менен иштөө кызыктуу.", ru:"Мне интересно работать с людьми.", en:"I enjoy working with people."}},
+    {key:"prof_2", section:"prof", block:1, text:{kg:"Маалымат/анализ менен иштөө жагат.", ru:"Мне нравится работать с данными/анализом.", en:"I like working with data/analysis."}},
+  ];
+
+  const SCALE = [
+    {v:1, label:{kg:"Жок ❌", ru:"Нет ❌", en:"No ❌"}},
+    {v:2, label:{kg:"Көбүнчө жок", ru:"Скорее нет", en:"Rather no"}},
+    {v:3, label:{kg:"Билбейм 🤔", ru:"Не знаю 🤔", en:"Not sure 🤔"}},
+    {v:4, label:{kg:"Көбүнчө ооба", ru:"Скорее да", en:"Rather yes"}},
+    {v:5, label:{kg:"Ооба ✅", ru:"Да ✅", en:"Yes ✅"}}
+  ];
+
+  // State
+  let LANG = "kg";
+  let idx = 0;
+  let answers = {}; // key -> 1..5
+
+  // DOM refs
+  const $ = (id)=>document.getElementById(id);
+  const pills = document.querySelectorAll(".pill");
+
+  function applyLang(){
+    const t = I18N[LANG];
+    $("appTitle").textContent = t.appTitle;
+    $("appSub").textContent = t.appSub;
+    $("heroH").textContent = t.heroH;
+    $("heroP").textContent = t.heroP;
+    $("kpi1").textContent = t.kpi1;
+    $("kpi2").textContent = t.kpi2;
+    $("kpi3").textContent = t.kpi3;
+    $("startBtn").textContent = t.start;
+    $("howBtn").textContent = t.how;
+    $("sideH").textContent = t.statusH;
+    $("sideP").textContent = t.statusP;
+    $("noteP").textContent = t.note;
+    $("langLine").textContent = LANG;
+    $("repH").textContent = t.repH;
+    $("repP").textContent = t.repP;
+    $("sendBtn").textContent = t.send;
+    $("restartBtn").textContent = t.restart;
+    $("privacyLine").textContent = t.privacy;
+  }
+
+  function showHome(){
+    $("homeView").style.display = "";
+    $("quizView").style.display = "none";
+    $("reportView").style.display = "none";
+    $("howText").style.display = "none";
+  }
+
+  function showQuiz(){
+    $("homeView").style.display = "none";
+    $("quizView").style.display = "";
+    $("reportView").style.display = "none";
+    renderQuestion();
+  }
+
+  function showReport(reportHtml){
+    $("homeView").style.display = "none";
+    $("quizView").style.display = "none";
+    $("reportView").style.display = "";
+    $("reportBox").innerHTML = reportHtml;
+  }
+
+  function currentBlockInfo(){
+    const q = QUESTIONS[idx];
+    const blocksTotal = 5; // структура үчүн
+    const block = q?.block || 1;
+    return {block, blocksTotal};
+  }
+
+  function renderQuestion(){
+    const t = I18N[LANG];
+    const total = QUESTIONS.length;
+    const q = QUESTIONS[idx];
+
+    const {block, blocksTotal} = currentBlockInfo();
+
+    $("metaLine").textContent = t.metaQ(idx+1, total, block, blocksTotal);
+    $("hintLine").textContent = t.hint;
+
+    const pct = Math.round(((idx)/total)*100);
+    $("bar").style.width = pct + "%";
+
+    $("qTitle").textContent = (LANG==="kg" ? "Суроо" : LANG==="ru" ? "Вопрос" : "Question") + " " + (idx+1) + "/" + total + " 🧠";
+    $("qText").textContent = q.text[LANG] || q.text.kg;
+
+    // options
+    const opts = $("opts");
+    opts.innerHTML = "";
+    SCALE.forEach(opt=>{
+      const div = document.createElement("div");
+      div.className = "opt";
+      div.innerHTML = `
+        <div>${opt.label[LANG]}</div>
+        <div class="scoreTag">${opt.v}/5</div>
+      `;
+      div.onclick = ()=>choose(opt.v);
+      opts.appendChild(div);
+    });
+  }
+
+  function choose(val){
+    const q = QUESTIONS[idx];
+    answers[q.key] = val;
+
+    if (idx < QUESTIONS.length - 1){
+      idx++;
+      renderQuestion();
+    } else {
+      finish();
+    }
+  }
+
+  function back(){
+    if (idx > 0) { idx--; renderQuestion(); }
+    else { showHome(); }
+  }
+
+  function skip(){
+    // skip = store 0 (or 3 as neutral). Here store 3.
+    const q = QUESTIONS[idx];
+    answers[q.key] = 3;
+    if (idx < QUESTIONS.length - 1){ idx++; renderQuestion(); }
+    else { finish(); }
+  }
+
+  function compute(){
+    // averages by section
+    const sums = {psy:0, self:0, prof:0};
+    const cnts = {psy:0, self:0, prof:0};
+
+    QUESTIONS.forEach(q=>{
+      const v = answers[q.key] ?? 3;
+      sums[q.section] += v;
+      cnts[q.section] += 1;
+    });
+
+    const avg = {
+      psy: cnts.psy ? (sums.psy/cnts.psy) : 0,
+      self: cnts.self ? (sums.self/cnts.self) : 0,
+      prof: cnts.prof ? (sums.prof/cnts.prof) : 0,
+    };
+
+    const overall = (avg.psy + avg.self + avg.prof)/3;
+
+    // Simple recommendation (placeholder)
+    let profile, plan;
+    if (overall >= 4.2){
+      profile = "Top форму ✅";
+      plan = [
+        "1) 3 багытты тандаңыз (1 негизги + 2 резерв).",
+        "2) 7 күн: күнүнө 30 мүнөт — маалымат + практика.",
+        "3) 14 күн: бир багытка фокус, документ/портфолио баштаңыз.",
+        "4) 30 күн: мини-проект/волонтёрство/сынама стажировка."
+      ];
+    } else if (overall >= 3.2){
+      profile = "Туруктуу өсүү ⭐";
+      plan = [
+        "1) Күчтүү жактарыңызды жазып чыгыңыз (5 пункт).",
+        "2) 2–3 кесип тууралуу маалымат топтоңуз.",
+        "3) 10 күн: ар күнү 20–30 мүнөт практика.",
+        "4) 20 күн: бир багытты бекитип, жол картасын түзүңүз."
+      ];
+    } else {
+      profile = "Старт режими 🔥";
+      plan = [
+        "1) Уйку/тартипти түздөңүз (7 күн).",
+        "2) Өзүңүзгө жеңил көнүгүү: күнүнө 15 мүнөт окуу.",
+        "3) 2 багыт тандап, жөнөкөй тапшырма жасаңыз.",
+        "4) Мугалим/ментор менен 1 сүйлөшүү пландаңыз."
+      ];
+    }
+
+    // Profession placeholders
+    const profList = (avg.prof >= 4.0)
+      ? ["Data analyst", "Project manager", "Teacher/mentor"]
+      : (avg.prof >= 3.3)
+        ? ["HR specialist", "Marketing", "Nurse/med assistant"]
+        : ["SMM trainee", "Assistant", "Junior support"];
+
+    return {avg, overall, profile, plan, profList};
+  }
+
+  function finish(){
+    const t = I18N[LANG];
+    const r = compute();
+
+    const pct = (x)=>Math.round((x/5)*100);
+    const rep = `
+      <div class="kpi">
+        <div class="tag">🧠 Psy: <span class="bigNum">${r.avg.psy.toFixed(2)}</span> /5 (${pct(r.avg.psy)}%)</div>
+        <div class="tag">🔎 Self: <span class="bigNum">${r.avg.self.toFixed(2)}</span> /5 (${pct(r.avg.self)}%)</div>
+        <div class="tag">🎓 Prof: <span class="bigNum">${r.avg.prof.toFixed(2)}</span> /5 (${pct(r.avg.prof)}%)</div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="tag">📌 Profile: <b>${r.profile}</b></div>
+      <div class="hr"></div>
+
+      <div class="muted"><b>Сунушталган кесиптер / Suggested:</b><br>• ${r.profList.join("<br>• ")}</div>
+
+      <div class="hr"></div>
+
+      <div class="muted"><b>Кадам-кадам план:</b></div>
+      <ol class="muted" style="margin:8px 0 0 18px">
+        ${r.plan.map(x=>`<li>${x}</li>`).join("")}
+      </ol>
+
+      <div class="hr"></div>
+
+      <div class="small">
+        Отчёт ID: <span class="mono">${Date.now()}</span><br>
+        Overall: <span class="mono">${r.overall.toFixed(2)}</span>
+      </div>
+    `;
+    showReport(rep);
+  }
+
+  function sendToBot(){
+    const r = compute();
+    // compact payload (no question text)
+    const payload = {
+      type:"prof_report_v1",
+      lang: LANG,
+      avg: r.avg,
+      overall: r.overall,
+      profile: r.profile,
+      profList: r.profList,
+      // answers: answers  // кааласаңыз кошобуз (узарып кетет). Азыр сводка жетиштүү.
+    };
+
+    if (tg) {
+      tg.sendData(JSON.stringify(payload));
+      tg.showAlert("Жөнөтүлдү. Эми боттон PDF аласыз.");
+    } else {
+      alert("Telegram WebApp жок. Бул барак Telegram ичинде ачылышы керек.");
+    }
+  }
+
+  function resetAll(){
+    idx = 0;
+    answers = {};
+    showHome();
+  }
+
+  // Events
+$("startBtn").onclick = ()=>{ idx=0;
+answers={}; showQuiz(); };
+$("howBtn").onclick = ()=>{
+  const t = I18N[LANG];
+  const box = $("howText");
+  if (box.style.display==="none")
+{ box.textContent = t.howText;
+box.style.display=""; }
+    else { box.style.display="none"; }
+};
+$("backBtn").onclick = back;
+$("skipBtn").onclick = skip;
+$("sendBtn").onclick = sendToBot;
+$("restartBtn").onclick = resetAll;
+
+pills.forEach(p=>{
+  p.addEventListener("click", ()=>{
+pills.forEach(x=>x.classList.remove("activ
+e"));
+    p.classList.add("active");
+    LANG = p.dataset.lang;
+    applyLang();
+    if ($("quizView").style.display !==
+"none") renderQuestion();
+  });
+});
+
+// Status area
+$("tgOk").textContent = tg ? "OK ✅" :
+"NO (open inside Telegram)";
+const u = tg?.initDataUnsafe?.user;
+$("userLine").textContent = u ? `$
+{u.id}:${u.first_name}` : "unknown";
+
+applyLang();
+showHome();
+</script>
+</body>
+</html>
